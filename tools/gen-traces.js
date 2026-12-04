@@ -6,7 +6,7 @@
  *   experiments/traces/<case>-<ff|bf>.jsonl     逐步轨迹（JSONL，一行一步）
  *   experiments/traces/summary.json             各案例两策略汇总与差异步
  *   experiments/traces/illegal-ops.json         非法操作测试记录
- *   experiments/traces/merge-onoff.json         合并开/关对照（假设 C1）
+ *   experiments/traces/merge-onoff.json         合并开/关对照（假设 Q4）
  *
  * 用法：node tools/gen-traces.js
  */
@@ -169,7 +169,7 @@ function main() {
   fs.writeFileSync(path.join(TRACE_DIR, 'illegal-ops.json'),
     JSON.stringify(illegal, null, 2) + '\n');
 
-  /* ---------- 合并开/关对照（假设 C1） ---------- */
+  /* ---------- 合并开/关对照（假设 Q4） ---------- */
   const c3 = cases.find((c) => c.case_id === 'case3-fragmentation') || cases[cases.length - 1];
   const mergeOn = run(c3.total_memory, c3.ops, 'ff', { mergeOn: true });
   const mergeOff = run(c3.total_memory, c3.ops, 'ff', { mergeOn: false });

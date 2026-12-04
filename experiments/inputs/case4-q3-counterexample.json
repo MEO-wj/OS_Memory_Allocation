@@ -1,7 +1,7 @@
 {
-  "case_id": "case4-b2-counterexample",
+  "case_id": "case4-q3-counterexample",
   "total_memory": 100,
-  "note": "假设 B2 反例：最佳适应申请失败 2 次，首次适应 1 次（随机种子 20261127）",
+  "note": "假设 Q3 反例：最佳适应申请失败 2 次，首次适应 1 次（随机种子 20261127）",
   "seed": 20261127,
   "ops": [
     {

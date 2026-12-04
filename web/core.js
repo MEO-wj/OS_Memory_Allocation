@@ -22,7 +22,7 @@
   function Memory(total, opts) {
     if (!isPosInt(total)) throw new Error('总内存必须是正整数');
     this.total = total;
-    this.mergeOn = !(opts && opts.mergeOn === false); // 关闭合并用于 C1 对照实验
+    this.mergeOn = !(opts && opts.mergeOn === false); // 关闭合并用于 Q4 对照实验
     this.allocs = {};                                 // id -> {start,len}
     this.freeList = [{ start: 0, len: total }];       // 按 start 升序
   }

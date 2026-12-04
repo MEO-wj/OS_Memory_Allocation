@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * search-counterexample.js — 假设 B2 的反例搜索
+ * search-counterexample.js — 假设 Q3 的反例搜索
  *
  * 目标：找一条申请释放序列，使"最佳适应"的失败次数**多于**首次适应，
  *       从而推翻"最佳适应在所有负载下整体优于首次适应"。
@@ -8,7 +8,7 @@
  * 做法：固定随机种子，随机生成序列（总内存 100，只做 alloc/free），
  *       两策略各跑一遍，记录第一个满足 BF.failCount > FF.failCount 的序列。
  *
- * 输出：experiments/inputs/case4-b2-counterexample.json 与 experiments/traces/ 对照
+ * 输出：experiments/inputs/case4-q3-counterexample.json 与 experiments/traces/ 对照
  * 用法：node tools/search-counterexample.js [seed] [maxOps]
  */
 'use strict';
@@ -94,18 +94,18 @@ function main() {
   }
 
   // 写输入文件
-  const inputFile = path.join(ROOT, 'experiments', 'inputs', 'case4-b2-counterexample.json');
+  const inputFile = path.join(ROOT, 'experiments', 'inputs', 'case4-q3-counterexample.json');
   fs.writeFileSync(inputFile, JSON.stringify({
-    case_id: 'case4-b2-counterexample',
+    case_id: 'case4-q3-counterexample',
     total_memory: found.total,
-    note: `假设 B2 反例：最佳适应申请失败 ${found.bf.allocFails} 次，首次适应 ${found.ff.allocFails} 次（随机种子 ${SEED}）`,
+    note: `假设 Q3 反例：最佳适应申请失败 ${found.bf.allocFails} 次，首次适应 ${found.ff.allocFails} 次（随机种子 ${SEED}）`,
     seed: SEED,
     ops: found.ops
   }, null, 2) + '\n');
 
   // 写对照记录
   const lines = [];
-  lines.push(`假设 B2 反例搜索（种子 ${SEED}，共尝试 ${tried} 条序列）`);
+  lines.push(`假设 Q3 反例搜索（种子 ${SEED}，共尝试 ${tried} 条序列）`);
   lines.push(`总内存 ${found.total}，${found.ops.length} 步`);
   lines.push('');
   lines.push('步  操作               FF 结果            BF 结果');
@@ -123,9 +123,9 @@ function main() {
   lines.push(`期末最大空闲块：FF = ${found.ff.finalFreeMax}，BF = ${found.bf.finalFreeMax}`);
   lines.push('');
   lines.push('结论：BF 的申请失败次数多于 FF，且两侧释放都合法，');
-  lines.push('故"最佳适应在所有负载下整体优于首次适应"被推翻（B2 不成立）。');
+  lines.push('故"最佳适应在所有负载下整体优于首次适应"被推翻（Q3 不成立）。');
 
-  fs.writeFileSync(path.join(ROOT, 'experiments', 'traces', 'case4-b2-counterexample.txt'),
+  fs.writeFileSync(path.join(ROOT, 'experiments', 'traces', 'case4-q3-counterexample.txt'),
     lines.join('\n') + '\n');
 
   console.log(lines.join('\n'));

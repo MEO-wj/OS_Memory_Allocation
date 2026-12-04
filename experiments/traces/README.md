@@ -34,6 +34,6 @@
 | `illegal-ops.json` | 七项非法操作测试（全部报错且状态不变） |
 | `merge-onoff.json` | 合并开/关对照（案例 3 第 9 步：1 块 vs 4 块） |
 | `buggy-version.txt` | 错误版本（失败也切块）对照，第 6 步守恒报错 |
-| `criterion-probes.json` | 判据探针五组（A1 的直接证据） |
+| `criterion-probes.json` | 判据探针五组（Q1 的直接证据） |
 
 重新生成：`node tools/gen-traces.js && node tools/probe-criterion.js && node tools/buggy-demo.js`
