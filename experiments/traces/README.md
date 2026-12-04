@@ -1,39 +1,31 @@
-# experiments/traces — 程序原始输出
+# 程序原始输出
 
-存放程序运行产生的逐步轨迹（建议一行一步的 JSONL，UTF-8，可机读）。
+这里放程序跑出来的东西，是报告里每个数字的出处。全部由脚本生成，不需要手动改。
 
-## 命名约定
+## 怎么来的
 
-`<案例id>-<策略>.jsonl`，例如 `case3-fragmentation-ff.jsonl`、`case3-fragmentation-bf.jsonl`。
+跑 `node tools/gen-traces.js` 会一次性生成所有案例的轨迹和汇总。另外三个脚本各自管一件事：`probe-criterion.js` 出判据探针，`buggy-demo.js` 出错误版本对照，`search-counterexample.js` 出反例搜索的记录。
 
-## 每行字段（建议）
+## 逐步轨迹
 
-```json
-{"step":6,"op":"alloc","id":"D","size":50,"result":"fail",
- "reason":"总量60足够但最大空闲块30<50","ff_selected":null,
- "free_blocks":[{"start":0,"len":30},{"start":60,"len":30}],
- "allocs":{"B":{"start":30,"len":30}},
- "metrics":{"free_total":60,"free_max":30,"free_count":2}}
-```
+每个案例两种策略各一份 JSONL，一行一步，比如 `case3-fragmentation-ff.jsonl` 和 `case3-fragmentation-bf.jsonl`。每行记了这一步做了什么、选中哪块、操作之后的完整布局（带地址）、四项指标、三项检查结果，还有 `diff` 字段标记这一步两种策略是不是不一样。文件最后一行是汇总，记了失败次数、失败步和期末检查。
 
-- 布局必须带地址区间；
-- 两策略结果不同的步骤标记 `"diff":true`（★差异步），报告与 trace 要能对应；
-- 每条 trace 末尾附一次约束检查结果：不重叠 / 守恒 / 无相邻空闲块。
+案例 4 的文件名是 `case4-q3-counterexample-*.jsonl`，因为它是验证 Q3 那条假设用的。
 
-## 实际产物（由 `node tools/gen-traces.js` 生成）
+## 汇总和对照
 
-| 文件 | 内容 |
-|------|------|
-| `case1-divergence-{ff,bf}.jsonl` | 案例 1 两策略逐步轨迹（差异步 5、6、7） |
-| `case2-merge-all-{ff,bf}.jsonl` | 案例 2 三种合并 + 非法释放（第 11 步报错） |
-| `case2b-merge-left-{ff,bf}.jsonl` | 案例 2b 仅左合并专项 |
-| `case3-fragmentation-{ff,bf}.jsonl` | 案例 3 碎片失败（第 6 步失败） |
-| `case4-b2-counterexample-{ff,bf}.jsonl` | 案例 4 反例（FF 失败 1 次、BF 2 次） |
-| `case4-b2-counterexample.txt` | 反例搜索过程与两策略逐步对照 |
-| `summary.json` | 各案例两策略汇总、失败步、差异步明细、期末检查 |
-| `illegal-ops.json` | 七项非法操作测试（全部报错且状态不变） |
-| `merge-onoff.json` | 合并开/关对照（案例 3 第 9 步：1 块 vs 4 块） |
-| `buggy-version.txt` | 错误版本（失败也切块）对照，第 6 步守恒报错 |
-| `criterion-probes.json` | 判据探针五组（Q1 的直接证据） |
+`summary.json` 是五个案例的总账：各策略失败几次、错在哪几步、差异步是哪几步、最后的检查过没过。
 
-重新生成：`node tools/gen-traces.js && node tools/probe-criterion.js && node tools/buggy-demo.js`
+`illegal-ops.json` 记的是七种非法操作的测试结果，都是报错加状态不变。
+
+`merge-onoff.json` 是合并开关的对照，同一个案例 3，第 9 步开合并是 1 块、关合并是 4 块。
+
+`buggy-version.txt` 是那个故意写错的版本跑出来的过程，第 6 步之后守恒检查开始报错。
+
+`criterion-probes.json` 是五组判据探针，用来验证"成败只看最大空闲块"（对应 Q1）。
+
+`case4-q3-counterexample.txt` 是反例搜索的记录，包含两策略逐步对照和最后的失败次数。
+
+## 一句话
+
+报告里写"见某文件第几步"，就是让人到这里来查。所以这些文件别手改，要改就改脚本重新生成。
