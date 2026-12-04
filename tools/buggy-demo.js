@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * buggy-demo.js — 假设 D1 的反例实验
+ * buggy-demo.js — 假设 Q6 的反例实验
  *
  * 故意实现一个错误版本：申请失败时"也切块"（把申请量从最大空闲块里挖掉）。
  * 用它跑案例 3，观察三项检查中的"守恒"是否立即报警。
@@ -86,7 +86,7 @@ const correct = runCorrect(caseData.total_memory, caseData.ops, pick);
 const buggy = runBuggy(caseData.total_memory, caseData.ops, pick);
 
 const report = [
-  '假设 D1 反例实验：失败申请若也切块，会破坏守恒式',
+  '假设 Q6 反例实验：失败申请若也切块，会破坏守恒式',
   '案例：' + caseData.case_id + '（总内存 ' + caseData.total_memory + '，' + caseData.ops.length + ' 步）',
   '策略：首次适应',
   '生成时间：' + new Date().toISOString(),
@@ -112,9 +112,9 @@ if (firstBad >= 0) {
     '错误版本：第 ' + buggy[firstBad].step + ' 步（' + buggy[firstBad].op.op + ' ' +
     buggy[firstBad].op.id + '）后守恒检查即报错——' + buggy[firstBad].checks.messages.join('；')
   );
-  report.push('说明：失败申请一旦改动状态，守恒式立即被破坏，后续指标全部失真。D1 成立。');
+  report.push('说明：失败申请一旦改动状态，守恒式立即被破坏，后续指标全部失真。Q6 成立。');
 } else {
-  report.push('错误版本未被检查发现，说明检查项有遗漏，D1 不成立。');
+  report.push('错误版本未被检查发现，说明检查项有遗漏，Q6 不成立。');
 }
 
 fs.writeFileSync(path.join(ROOT, 'experiments', 'traces', 'buggy-version.txt'),

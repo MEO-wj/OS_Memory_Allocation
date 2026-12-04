@@ -2,7 +2,7 @@
 
 - 工具与模型：（填写，例如 ChatGPT / Claude / Gemini，并注明版本与日期）
 - 提问人：蔡旭迪
-- 对应假设：（如适用，填写 A1 / A2 / B2 / B5 / C1 / D1）
+- 对应假设：（如适用，填写 Q1 / Q2 / Q3 / Q5 / Q4 / Q6）
 
 ## 1. 上下文与我的初始判断
 
@@ -32,7 +32,7 @@
 - 模型给的反例是否真的成立（能否在程序里复现）
 - 若模型坚称成立，我们的反例序列能否推翻它
 
-- 证据位置：`experiments/inputs/case4-b2-counterexample.json`（种子 20261127）、`experiments/traces/case4-b2-counterexample.txt`
+- 证据位置：`experiments/inputs/case4-q3-counterexample.json`（种子 20261127）、`experiments/traces/case4-q3-counterexample.txt`
 - 核验结果：（补写：与模型说法一致/不一致，不一致出现在第几步、为什么）
 
 ## 6. 核验后的结论与局限

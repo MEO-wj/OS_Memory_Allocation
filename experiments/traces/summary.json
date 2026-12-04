@@ -155,7 +155,7 @@
     "diffSteps": []
   },
   {
-    "case_id": "case4-b2-counterexample",
+    "case_id": "case4-q3-counterexample",
     "total_memory": 100,
     "steps": 8,
     "ff": {
