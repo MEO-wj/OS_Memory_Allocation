@@ -40,8 +40,8 @@
 ├── model-interactions/              ← 大模型关键交互记录（4 段，待填真实问答）
 ├── individual/                      ← 每人个人分析（6 份骨架）
 └── report/                          ← 报告模板（XeLaTeX）
-    ├── report-template.tex
-    ├── report-template.pdf
+    ├── main.tex
+    ├── main.pdf
     ├── Makefile
     └── assets/logo.png
 ```
@@ -93,7 +93,7 @@ cd report && make
 
 ```bash
 cd report
-make                    # xelatex 跑两遍，生成 report-template.pdf
+make                    # xelatex 跑两遍，生成 main.pdf（等同于 xelatex main）
 make clean              # 清理 aux/log
 ```
 
