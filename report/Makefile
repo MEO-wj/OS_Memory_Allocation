@@ -3,7 +3,7 @@ XELATEX ?= xelatex
 
 .PHONY: all clean
 
-all: report-template.pdf
+all: main.pdf
 
 %.pdf: %.tex
 	$(XELATEX) -interaction=nonstopmode $<

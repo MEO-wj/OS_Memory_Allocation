@@ -21,7 +21,7 @@
 | 任务书要求 | 本仓库位置 | 状态 |
 |---|---|---|
 | 源码与运行包、依赖说明、本地启动步骤、部署方法 | `web/`、`README.md` | ✅ 已完成 |
-| 小组报告（4–6 页） | `report/report-template.pdf`（正文 7 页） | ✅ 已完成 |
+| 小组报告（4–6 页） | `report/main.pdf`（正文 7 页） | ✅ 已完成 |
 | 三组相同输入在两种策略下的结果，标出差异步骤 | `experiments/inputs/`、`experiments/traces/summary.json` | ✅ 已完成 |
 | 碎片导致失败的状态图 | 报告图 1；`experiments/traces/case3-fragmentation-*.jsonl` 第 6 步 | ✅ 已完成 |
 | 三种合并的记录 | `case2-merge-all-*.jsonl`、`case2b-merge-left-*.jsonl`、`merge-onoff.json` | ✅ 已完成 |
