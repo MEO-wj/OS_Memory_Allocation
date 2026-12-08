@@ -1,0 +1,67 @@
+# Docker Swarm 部署文件（给 docker stack deploy 或面板的 Stacks 页面用）
+#
+# 与 docker-compose.yml 的区别：Swarm 不支持 build，必须先把镜像推到 registry，
+# 这里只引用镜像；副本数、滚动更新、资源限制写在 deploy: 下面。
+#
+# 部署：docker stack deploy --with-registry-auth -c docker/stack.yml memalloc
+# 查看：docker stack services memalloc
+# 下线：docker stack rm memalloc
+
+version: "3.8"
+
+services:
+  demo:
+    # 改成你自己的镜像地址，标签建议用版本号而不是 latest
+    image: registry.example.com/you/os-memory-alloc-demo:1.0.0
+
+    ports:
+      # ingress 模式：集群任意节点（含 manager）的 8080 都能访问
+      - target: 80
+        published: 8080
+        protocol: tcp
+        mode: ingress
+
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1        # 一次更新一个副本
+        delay: 10s
+        order: start-first    # 先起新的再停旧的，更新期间不掉线
+        failure_action: rollback
+      rollback_config:
+        parallelism: 1
+        delay: 5s
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 64M
+      placement:
+        # 纯静态站点，放 worker 上就够；节点少的话把这两行删掉
+        constraints:
+          - node.role == worker
+
+    networks:
+      - web
+
+    # 如果集群前面已经有 traefik，删掉上面的 ports，改用标签走域名：
+    # labels:
+    #   - traefik.enable=true
+    #   - traefik.http.routers.memalloc.rule=Host(`memalloc.example.com`)
+    #   - traefik.http.services.memalloc.loadbalancer.server.port=80
+    #   - traefik.docker.network=web
+
+networks:
+  web:
+    driver: overlay
+    attachable: true
