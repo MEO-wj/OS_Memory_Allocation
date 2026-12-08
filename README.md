@@ -65,16 +65,29 @@ cd report && make
 **在线演示**：部署到 Cloudflare Pages 后填写
 `https://<你的项目>.pages.dev`（构建目录填 `web`，纯静态无后端）
 
-### 用 Docker 部署演示网页
+### 部署演示网页
 
-镜像里只有静态文件和 nginx，不含 Node、TeX，构建十几秒。
+两种方式，内容一样，选一个：
+
+**方式 A：服务器上直接构建（单机）**
 
 ```bash
 docker compose up -d --build      # 起服务
 open http://localhost:8080        # 打开页面
-docker compose logs -f demo       # 看日志
 docker compose down               # 停掉
 ```
+
+**方式 B：GitHub Actions 构建发布，服务器/Arcane 只拉取（推荐，集群用这个）**
+
+1. 打 tag 触发自动构建：`git tag v1.0.0 && git push origin v1.0.0`；
+2. GitHub Actions 会构建镜像并发布到本仓库的 Packages（GHCR），
+   构建进度在仓库的 Actions 页能看到，产物在 Packages 页；
+3. 把 Packages 里的镜像设为 Public（包详情 → Package settings → Change visibility）；
+4. 在 Arcane（或任意能跑 Docker 的服务器）上用 `docker/compose.yaml` 建 Stack，
+   并按 `.env.example` 提供 `IMAGE_TAG` 与 `PORT` 两个变量；
+5. 访问 `http://<服务器IP>:8080`。
+
+更新版本 = 打新 tag + 把 `.env` 里的 `IMAGE_TAG` 改成新标签，其他都不用动。
 
 端口想换就改 `docker-compose.yml` 里 `8080:80` 的左边。容器带健康检查，用 `docker compose ps` 能看到 healthy 状态。
 
