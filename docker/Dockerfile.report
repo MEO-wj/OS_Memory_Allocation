@@ -1,0 +1,30 @@
+# 报告构建镜像：TinyTeX + ctex，用来在任意机器上复现 report/main.pdf
+# 只在需要编译报告时用，默认不参与 docker compose up
+# 构建：docker build -f docker/Dockerfile.report -t os-memory-alloc-report .
+# 运行：docker run --rm -v "$PWD/report:/work/report" -w /work/report os-memory-alloc-report
+
+FROM debian:bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# TinyTeX 安装脚本依赖 curl/wget、perl 与 fontconfig
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates curl wget perl fontconfig make \
+ && rm -rf /var/lib/apt/lists/*
+
+# 装 TinyTeX（自带 tlmgr，体积比完整 TeX Live 小很多）
+ARG TINYTEX_VERSION=latest
+RUN curl -sL "https://yihui.org/tinytex/install-bin-unix.sh" | sh
+
+ENV PATH="/root/.TinyTeX/bin/x86_64-linux:/root/.TinyTeX/bin/aarch64-linux:${PATH}"
+
+# 中文排版所需宏包：ctex（含 zhnumber）、xecjk、fandol 中文字体
+RUN tlmgr install ctex xecjk zhnumber fandol \
+ && tlmgr path add \
+ && mktexlsr
+
+WORKDIR /work/report
+
+# 默认编译报告，等价于文档里写的 xelatex main 跑两遍
+CMD ["sh", "-c", "xelatex -interaction=nonstopmode main.tex && xelatex -interaction=nonstopmode main.tex"]

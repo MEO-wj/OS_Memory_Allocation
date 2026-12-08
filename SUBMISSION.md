@@ -14,7 +14,7 @@
 | **演示网址** | `https://________________.pages.dev`（部署后填写） |
 | **仓库网址** | https://github.com/MEO-wj/OS_Memory_Allocation |
 | **对应 commit SHA** | `________________`（提交时用 `git rev-parse HEAD` 取完整 40 位，须与线上版本一致） |
-| 运行方式 | 静态网页，无后端；本地直接打开 `web/index.html` |
+| 运行方式 | 静态网页，无后端；本地直接打开 `web/index.html`，或用 `docker compose up -d --build` |
 
 ## 二、材料对照表
 
