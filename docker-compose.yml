@@ -1,0 +1,42 @@
+# 三个服务，日常只需第一个
+#   demo   演示网页（端口 8080）        docker compose up -d --build
+#   report 编译报告 PDF（按需运行）      docker compose --profile report run --rm report
+#   tools  重新生成实验轨迹（按需运行）  docker compose --profile tools run --rm tools
+
+services:
+  demo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: os-memory-alloc-demo:latest
+    container_name: memalloc-demo
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  report:
+    profiles: ["report"]
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.report
+    image: os-memory-alloc-report:latest
+    container_name: memalloc-report
+    working_dir: /work/report
+    volumes:
+      - ./report:/work/report
+    command: ["sh", "-c", "make"]
+
+  tools:
+    profiles: ["tools"]
+    image: node:22-alpine
+    container_name: memalloc-tools
+    working_dir: /work
+    volumes:
+      - .:/work
+    command: ["sh", "-c", "node tools/gen-traces.js && node tools/probe-criterion.js"]

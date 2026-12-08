@@ -65,6 +65,34 @@ cd report && make
 **在线演示**：部署到 Cloudflare Pages 后填写
 `https://<你的项目>.pages.dev`（构建目录填 `web`，纯静态无后端）
 
+### 用 Docker 部署演示网页
+
+镜像里只有静态文件和 nginx，不含 Node、TeX，构建十几秒。
+
+```bash
+docker compose up -d --build      # 起服务
+open http://localhost:8080        # 打开页面
+docker compose logs -f demo       # 看日志
+docker compose down               # 停掉
+```
+
+端口想换就改 `docker-compose.yml` 里 `8080:80` 的左边。容器带健康检查，用 `docker compose ps` 能看到 healthy 状态。
+
+### 用 Docker 编译报告 / 跑脚本
+
+这两步平时用不到，需要换台没有 TeX 或 Node 的机器时再开：
+
+```bash
+# 编译报告：容器里跑 make，生成的 PDF 落回本地 report/ 目录
+docker compose --profile report run --rm report
+
+# 重新生成实验轨迹（需要 node 环境时）
+docker compose --profile tools run --rm tools
+```
+
+注意：在 Linux 上跑 `report` 容器时，`make` 生成的文件属主是 root，编译完可以
+`sudo chown -R $USER report` 改回来。macOS 的 Docker Desktop 默认会做映射，一般不用管。
+
 ## 三、实验复现步骤
 
 1. 打开演示网页，选择预置案例（或输入自定义操作序列）；
