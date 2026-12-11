@@ -47,7 +47,7 @@
 docker/                            ← 容器与部署
     ├── Dockerfile                        # 演示镜像（nginx + web/）
     ├── nginx.conf                        # nginx 站点配置
-    ├── stack.yml                         # Swarm/Arcane 的 Stack 文件（唯一一份）
+    ├── compose.yaml                      # Stack 定义（Arcane 直接认这个文件名）
     ├── .env                              # IMAGE_TAG 与 PORT
     └── Dockerfile.report                 # 编译报告的镜像（可选）
 ```
@@ -79,13 +79,13 @@ cd report && make
 1. 触发构建：`git tag v1.0.0 && git push origin v1.0.0`，或在 Actions 页面点 Run workflow；
 2. 产物在仓库的 **Packages** 页，建议设为 Public（包详情 → Package settings → Change visibility），
    这样服务器拉取不用凭证；
-3. 部署：把 `docker/stack.yml` 贴进 Arcane 的 Stack，或
-   `docker stack deploy --with-registry-auth -c docker/stack.yml memalloc`；
+3. 部署：把 `docker/compose.yaml` 贴进 Arcane 的 Stack（文件名就叫 compose.yaml），或
+   `docker stack deploy --with-registry-auth -c docker/compose.yaml memalloc`；
 4. 访问 `http://<节点IP>:10000`（端口在 `docker/.env` 里改 `PORT`）。
 
-单机想直接跑：`docker compose -f docker/stack.yml up -d`。
+单机想直接跑：`docker compose -f docker/compose.yaml up -d`。
 
-更新版本 = 打新 tag，再把 `docker/.env` 的 `IMAGE_TAG` 改成新标签即可，`stack.yml` 不用动。
+更新版本 = 打新 tag，再把 `docker/.env` 的 `IMAGE_TAG` 改成新标签即可，`compose.yaml` 不用动。
 
 ### 用 Docker 编译报告 / 跑脚本
 
