@@ -1,25 +1,28 @@
-# Docker Swarm 部署文件（给 docker stack deploy 或面板的 Stacks 页面用）
+# Docker Swarm 部署文件 —— 全局唯一一份，Arcane 的 Stack 也用它
 #
-# 与 docker-compose.yml 的区别：Swarm 不支持 build，必须先把镜像推到 registry，
-# 这里只引用镜像；副本数、滚动更新、资源限制写在 deploy: 下面。
+# 构建与推送由 GitHub Actions 自动完成（.github/workflows/docker.yml，用 docker/Dockerfile），
+# 镜像发布在 GitHub Packages（GHCR）。这里只引用镜像，不写 build。
 #
-# 部署：docker stack deploy --with-registry-auth -c docker/stack.yml memalloc
-# 查看：docker stack services memalloc
-# 下线：docker stack rm memalloc
+# 部署方式（三选一）：
+#   1. Arcane 面板：Stacks → 新建，粘贴本文件，Environment 栏填 docker/.env 里那两行
+#   2. 命令行：docker stack deploy --with-registry-auth -c docker/stack.yml memalloc
+#   3. 单机 Docker：docker compose -f docker/stack.yml up -d
+#
+# 访问地址：http://<任意节点IP>:10000
 
 version: "3.8"
 
 services:
   demo:
-    # 改成你自己的镜像地址，标签建议用版本号而不是 latest
-    image: registry.example.com/you/os-memory-alloc-demo:1.0.0
+    image: ghcr.io/meo-wj/os-memory-alloc-demo:${IMAGE_TAG:-latest}
 
     ports:
-      # ingress 模式：集群任意节点（含 manager）的 8080 都能访问
+      # target   = 容器内 nginx 监听的端口（固定 80，不要改）
+      # published = 集群对外端口，默认 10000，可在 .env 里改 PORT
       - target: 80
-        published: 8080
+        published: ${PORT:-10000}
         protocol: tcp
-        mode: ingress
+        mode: ingress        # 集群里任意节点（含 manager）的 10000 都能访问
 
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
@@ -28,12 +31,15 @@ services:
       retries: 3
       start_period: 10s
 
+    # restart 与 deploy.restart_policy 二选一：Swarm 用下面的，单机 compose 用这个
+    restart: unless-stopped
+
     deploy:
       replicas: 2
       update_config:
         parallelism: 1        # 一次更新一个副本
         delay: 10s
-        order: start-first    # 先起新的再停旧的，更新期间不掉线
+        order: start-first    # 先起新的再停旧的，更新期间不中断
         failure_action: rollback
       rollback_config:
         parallelism: 1
@@ -47,14 +53,14 @@ services:
           cpus: "0.50"
           memory: 64M
       placement:
-        # 纯静态站点，放 worker 上就够；节点少的话把这两行删掉
+        # 纯静态站点，放 worker 即可；集群只有 manager 时删掉这两行
         constraints:
           - node.role == worker
 
     networks:
       - web
 
-    # 如果集群前面已经有 traefik，删掉上面的 ports，改用标签走域名：
+    # 前面若有 traefik，删掉上面的 ports，改用标签走域名：
     # labels:
     #   - traefik.enable=true
     #   - traefik.http.routers.memalloc.rule=Host(`memalloc.example.com`)

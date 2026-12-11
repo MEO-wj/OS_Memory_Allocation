@@ -44,6 +44,12 @@
     ├── main.pdf
     ├── Makefile
     └── assets/logo.png
+docker/                            ← 容器与部署
+    ├── Dockerfile                        # 演示镜像（nginx + web/）
+    ├── nginx.conf                        # nginx 站点配置
+    ├── stack.yml                         # Swarm/Arcane 的 Stack 文件（唯一一份）
+    ├── .env                              # IMAGE_TAG 与 PORT
+    └── Dockerfile.report                 # 编译报告的镜像（可选）
 ```
 
 ## 二、快速开始
@@ -67,40 +73,31 @@ cd report && make
 
 ### 部署演示网页
 
-两种方式，内容一样，选一个：
+镜像由 GitHub Actions 构建：`.github/workflows/docker.yml` 用 `docker/Dockerfile`，
+把 `web/` 和 `docker/nginx.conf` 打进镜像，推到 GitHub Packages（GHCR）。
 
-**方式 A：服务器上直接构建（单机）**
+1. 触发构建：`git tag v1.0.0 && git push origin v1.0.0`，或在 Actions 页面点 Run workflow；
+2. 产物在仓库的 **Packages** 页，建议设为 Public（包详情 → Package settings → Change visibility），
+   这样服务器拉取不用凭证；
+3. 部署：把 `docker/stack.yml` 贴进 Arcane 的 Stack，或
+   `docker stack deploy --with-registry-auth -c docker/stack.yml memalloc`；
+4. 访问 `http://<节点IP>:10000`（端口在 `docker/.env` 里改 `PORT`）。
 
-```bash
-docker compose up -d --build      # 起服务
-open http://localhost:8080        # 打开页面
-docker compose down               # 停掉
-```
+单机想直接跑：`docker compose -f docker/stack.yml up -d`。
 
-**方式 B：GitHub Actions 构建发布，服务器/Arcane 只拉取（推荐，集群用这个）**
-
-1. 打 tag 触发自动构建：`git tag v1.0.0 && git push origin v1.0.0`；
-2. GitHub Actions 会构建镜像并发布到本仓库的 Packages（GHCR），
-   构建进度在仓库的 Actions 页能看到，产物在 Packages 页；
-3. 把 Packages 里的镜像设为 Public（包详情 → Package settings → Change visibility）；
-4. 在 Arcane（或任意能跑 Docker 的服务器）上用 `docker/compose.yaml` 建 Stack，
-   并按 `.env.example` 提供 `IMAGE_TAG` 与 `PORT` 两个变量；
-5. 访问 `http://<服务器IP>:8080`。
-
-更新版本 = 打新 tag + 把 `.env` 里的 `IMAGE_TAG` 改成新标签，其他都不用动。
-
-端口想换就改 `docker-compose.yml` 里 `8080:80` 的左边。容器带健康检查，用 `docker compose ps` 能看到 healthy 状态。
+更新版本 = 打新 tag，再把 `docker/.env` 的 `IMAGE_TAG` 改成新标签即可，`stack.yml` 不用动。
 
 ### 用 Docker 编译报告 / 跑脚本
 
-这两步平时用不到，需要换台没有 TeX 或 Node 的机器时再开：
+这两步平时用不到，换台没有 TeX 或 Node 的机器时才需要：
 
 ```bash
-# 编译报告：容器里跑 make，生成的 PDF 落回本地 report/ 目录
-docker compose --profile report run --rm report
+# 编译报告：容器里跑 make，PDF 落回本地 report/
+docker build -f docker/Dockerfile.report -t memalloc-report .
+docker run --rm -v "$PWD/report:/work/report" -w /work/report memalloc-report
 
-# 重新生成实验轨迹（需要 node 环境时）
-docker compose --profile tools run --rm tools
+# 重新生成实验轨迹（需要 node 时）
+docker run --rm -v "$PWD:/work" -w /work node:22-alpine node tools/gen-traces.js
 ```
 
 注意：在 Linux 上跑 `report` 容器时，`make` 生成的文件属主是 root，编译完可以
