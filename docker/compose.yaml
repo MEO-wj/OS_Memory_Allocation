@@ -4,7 +4,7 @@
 
 services:
   demo:
-    image: ghcr.io/meowj/os-memory-alloc-demo:${IMAGE_TAG:-v1.0.0}
+    image: ghcr.io/meo-wj/os-memory-alloc-demo:${IMAGE_TAG:-latest}
     ports:
       - target: 80
         published: ${PORT:-8080}
@@ -16,9 +16,8 @@ services:
       timeout: 3s
       retries: 3
       start_period: 10s
-    restart: unless-stopped
     deploy:
-      replicas: 2
+      replicas: 1
       update_config:
         parallelism: 1
         delay: 10s

@@ -3,17 +3,17 @@
 .gitignore
 .DS_Store
 
-# 文档与个人材料不进镜像，减小体积
+# 文档、材料、源码以外的东西都不进构建上下文
 SUBMISSION.md
+docs/
 individual/
 model-interactions/
 experiments/
+tools/
+report/
+docker/Dockerfile.report
+docker/stack.yml
+docker/compose.yaml
+docker/.env.example
 
-# LaTeX 中间产物（构建镜像时也不需要）
-report/*.aux
-report/*.log
-report/*.out
-report/*.toc
-report/*.synctex.gz
-
-# 注意：docker/nginx.conf 是构建所必需的，不能忽略
+# 注意：demo 镜像需要 web/ 和 docker/nginx.conf，这两项不能排除
