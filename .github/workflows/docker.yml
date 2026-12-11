@@ -10,7 +10,7 @@ on:
     branches: [main]
     paths:
       - "web/**"
-      - "Dockerfile"
+      - "docker/Dockerfile"
       - "docker/nginx.conf"
       - ".github/workflows/docker.yml"
   workflow_dispatch:
@@ -70,7 +70,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: ./Dockerfile
+          file: ./docker/Dockerfile
           platforms: linux/amd64
           push: true
           tags: ${{ steps.tags.outputs.tags }}
