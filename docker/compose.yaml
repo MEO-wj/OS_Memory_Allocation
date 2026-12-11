@@ -1,12 +1,12 @@
-# Docker Swarm 部署文件 —— 全局唯一一份，Arcane 的 Stack 也用它
+# Docker Swarm 部署文件 —— 文件名用 compose.yaml，Arcane 的 Stack 直接认这个
 #
 # 构建与推送由 GitHub Actions 自动完成（.github/workflows/docker.yml，用 docker/Dockerfile），
 # 镜像发布在 GitHub Packages（GHCR）。这里只引用镜像，不写 build。
 #
 # 部署方式（三选一）：
 #   1. Arcane 面板：Stacks → 新建，粘贴本文件，Environment 栏填 docker/.env 里那两行
-#   2. 命令行：docker stack deploy --with-registry-auth -c docker/stack.yml memalloc
-#   3. 单机 Docker：docker compose -f docker/stack.yml up -d
+#   2. 命令行：docker stack deploy --with-registry-auth -c docker/compose.yaml memalloc
+#   3. 单机 Docker：docker compose -f docker/compose.yaml up -d
 #
 # 访问地址：http://<任意节点IP>:10000
 
