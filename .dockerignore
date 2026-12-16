@@ -16,3 +16,6 @@ docker/compose.yaml
 docker/.env
 
 # 注意：demo 镜像需要 web/、docker/Dockerfile、docker/nginx.conf，这三项不能排除
+
+dist/
+tmp/
