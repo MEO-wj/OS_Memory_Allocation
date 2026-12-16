@@ -1,0 +1,15 @@
+{
+  "case_id": "case5-model",
+  "total_memory": 8,
+  "note": "梁赫铭提问第 2、3、5 图的推荐序列。第 8 步首次适应成功、最佳适应失败。",
+  "ops": [
+    {"op":"alloc","id":"A","size":4},
+    {"op":"alloc","id":"B","size":1},
+    {"op":"alloc","id":"C","size":3},
+    {"op":"free","id":"A"},
+    {"op":"free","id":"C"},
+    {"op":"alloc","id":"X","size":2},
+    {"op":"alloc","id":"Y","size":3},
+    {"op":"alloc","id":"Z","size":2}
+  ]
+}

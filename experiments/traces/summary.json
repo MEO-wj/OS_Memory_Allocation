@@ -221,5 +221,58 @@
         "bf": "E[0,25) 空闲[25,65) C[65,90) 空闲[90,100)"
       }
     ]
+  },
+  {
+    "case_id": "case5-model",
+    "total_memory": 8,
+    "steps": 8,
+    "ff": {
+      "failCount": 0,
+      "failSteps": [],
+      "finalFreeBlocks": 0,
+      "finalFreeMax": 0,
+      "checks": {
+        "noOverlap": true,
+        "conservation": true,
+        "merged": true,
+        "ok": true,
+        "messages": []
+      }
+    },
+    "bf": {
+      "failCount": 1,
+      "failSteps": [
+        8
+      ],
+      "finalFreeBlocks": 2,
+      "finalFreeMax": 1,
+      "checks": {
+        "noOverlap": true,
+        "conservation": true,
+        "merged": true,
+        "ok": true,
+        "messages": []
+      }
+    },
+    "diffSteps": [
+      {
+        "step": 6,
+        "op": "alloc X",
+        "ff": "X[0,2) 空闲[2,4) B[4,5) 空闲[5,8)",
+        "bf": "空闲[0,4) B[4,5) X[5,7) 空闲[7,8)"
+      },
+      {
+        "step": 7,
+        "op": "alloc Y",
+        "ff": "X[0,2) 空闲[2,4) B[4,5) Y[5,8)",
+        "bf": "Y[0,3) 空闲[3,4) B[4,5) X[5,7) 空闲[7,8)"
+      },
+      {
+        "step": 8,
+        "op": "alloc Z",
+        "ff": "X[0,2) Z[2,4) B[4,5) Y[5,8)",
+        "bf": "Y[0,3) 空闲[3,4) B[4,5) X[5,7) 空闲[7,8)"
+      }
+    ]
   }
 ]
