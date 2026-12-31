@@ -3,101 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>连续内存分配与碎片问题验证 · 题目五</title>
+<title>连续内存分配演示 · 首次适应 vs 最佳适应</title>
+<meta name="description" content="连续内存分配与碎片问题可视化演示：首次适应（First Fit）与最佳适应（Best Fit）单步模拟、合法性校验与轨迹导出。">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-  <h1>连续内存分配与碎片问题验证</h1>
-  <p class="sub">操作系统原理课内实践 · 第 12 组 · 题目五　|　首次适应（First Fit）与最佳适应（Best Fit）对照模拟</p>
-</header>
-
-<main>
-  <!-- 左栏：输入与操作 -->
-  <section class="panel" id="input-panel">
-    <h2>1. 实验输入</h2>
-
-    <div class="row">
-      <label for="total">总内存 T：</label>
-      <input id="total" type="number" min="1" step="1" value="90">
-      <label for="strategy">策略：</label>
-      <select id="strategy">
-        <option value="ff">首次适应 First Fit</option>
-        <option value="bf">最佳适应 Best Fit</option>
-      </select>
+<div class="app">
+  <!-- 顶部控制栏 -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 20 20" aria-hidden="true">
+          <rect x="1" y="3" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <rect x="4" y="6" width="5" height="8" rx="1" fill="#2563EB"/>
+          <rect x="9" y="6" width="3" height="8" fill="#86EFAC"/>
+          <rect x="12" y="6" width="4" height="8" rx="1" fill="#93C5FD"/>
+        </svg>
+        <span>连续内存分配演示</span>
+      </div>
+      <div class="divider-v" aria-hidden="true"></div>
+      <select id="caseSelect" class="case-select" aria-label="预设案例"></select>
     </div>
 
-    <label class="block-label" for="ops">操作序列（每行一条：<code>alloc 编号 大小</code> 或 <code>free 编号</code>）</label>
-    <textarea id="ops" rows="11" spellcheck="false"></textarea>
-
-    <div class="row">
-      <button id="btn-step" class="primary">单步执行</button>
-      <button id="btn-run">运行到底</button>
-      <button id="btn-reset">重置</button>
-      <button id="btn-export">导出轨迹</button>
+    <div class="topbar-center">
+      <div class="segmented" role="group" aria-label="分配策略">
+        <button type="button" class="active" data-algo="ff" title="首次适应 First Fit（快捷键 1）">首次适应 <span class="seg-sub">FF</span></button>
+        <button type="button" data-algo="bf" title="最佳适应 Best Fit（快捷键 2）">最佳适应 <span class="seg-sub">BF</span></button>
+      </div>
+      <label class="cap-pill" title="总内存大小 T（修改后从第 0 步重新开始）">
+        <span>T =</span>
+        <input id="totalMemInput" type="number" min="10" max="10000" step="1" value="100" inputmode="numeric" aria-label="总内存大小" />
+      </label>
     </div>
 
-    <label class="block-label">预置案例</label>
-    <div class="row" id="presets"></div>
-    <p class="hint" id="case-note"></p>
-
-    <label class="block-label">非法操作自检（点击后执行）</label>
-    <div class="row">
-      <button data-test="dup-alloc">重复申请同一编号</button>
-      <button data-test="dup-free">重复释放</button>
-      <button data-test="bad-size">申请量为 0</button>
-      <button data-test="too-big">申请量超过总内存</button>
+    <div class="topbar-right">
+      <button type="button" id="btnEditSeq" class="btn-ghost">编辑序列</button>
+      <button type="button" id="btnExport" class="btn-ghost">导出轨迹</button>
     </div>
-  </section>
+  </header>
 
-  <!-- 右栏：布局与指标 -->
-  <section class="panel" id="view-panel">
-    <h2>2. 内存布局（带地址）</h2>
-    <div id="legend" class="legend">
-      <span><i class="swatch alloc"></i>已分配</span>
-      <span><i class="swatch free"></i>空闲</span>
-      <span class="addr-note">条块上数字为地址，块内为编号与长度</span>
-    </div>
-    <div id="bar" class="bar"></div>
-    <div id="ticks" class="ticks"></div>
-    <div id="layout-text" class="layout-text"></div>
+  <!-- 中央画布 -->
+  <main class="stage">
+    <section class="canvas-card" aria-label="内存布局画布">
+      <div class="canvas-meta">
+        <div class="legend">
+          <span class="legend-item"><span class="swatch alloc"></span>已分配</span>
+          <span class="legend-item"><span class="swatch free"></span>空闲</span>
+          <span class="legend-item"><span class="swatch active"></span>本步变更</span>
+        </div>
+        <div class="meta-right">
+          <span id="diffBadge" class="diff-badge" title="与另一策略的内存布局对比">与 BF 一致</span>
+          <div id="healthPill" class="health-pill" tabindex="0" role="status" aria-label="约束校验结果">
+            <span id="healthText">✓ 校验正常</span>
+            <div id="healthTooltip" class="tooltip" role="tooltip">不重叠 ✓ · 守恒 ✓ · 合并完整 ✓</div>
+          </div>
+        </div>
+      </div>
 
-    <h2>3. 四项指标</h2>
-    <div class="metrics" id="metrics">
-      <div class="metric"><span class="k">空闲总量</span><span class="v" id="m-free-total">–</span></div>
-      <div class="metric"><span class="k">最大空闲块</span><span class="v" id="m-free-max">–</span></div>
-      <div class="metric"><span class="k">空闲块数量</span><span class="v" id="m-free-count">–</span></div>
-      <div class="metric"><span class="k">本步结果</span><span class="v" id="m-result">–</span></div>
-    </div>
-    <div id="checks" class="checks"></div>
-    <div id="message" class="message"></div>
-  </section>
+      <div id="caseNote" class="case-note"></div>
 
-  <!-- 全宽：步骤日志 -->
-  <section class="panel wide" id="log-panel">
-    <h2>4. 逐步轨迹</h2>
-    <div class="row small">
-      <span id="progress">第 0 步 / 共 0 步</span>
-      <span class="hint">★ 表示该步两种策略的结果不同（差异步）</span>
-    </div>
-    <div class="table-wrap">
-      <table id="log">
-        <thead>
-          <tr>
-            <th>步</th><th>操作</th><th>选中块</th><th>布局（已分配｜空闲）</th>
-            <th>空闲总量</th><th>最大块</th><th>块数</th><th>结果</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
-  </section>
-</main>
+      <div class="memory-wrapper">
+        <div id="memoryBar" class="memory-bar" role="list" aria-label="内存布局"></div>
+        <div id="ruler" class="ruler" aria-hidden="true"></div>
+      </div>
 
-<footer>
-  <p>本页面为离散模拟程序，所有状态转移由 <code>core.js</code> 与 <code>strategy.js</code> 计算，可单步复现。
-  证据类型：<strong>模拟运行</strong>（非真实内核内存管理）。</p>
-</footer>
+      <div id="freeRanges" class="free-ranges">空闲区间: [0, 100)</div>
+      <div id="alertBar" class="alert" role="alert" hidden></div>
+
+      <div class="metrics-strip">
+        <div class="metric">
+          <div class="metric-label">空闲总量</div>
+          <div id="mTotalFree" class="metric-value">100</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">最大空闲块</div>
+          <div id="mMaxFree" class="metric-value">100</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">空闲块数</div>
+          <div id="mFreeCount" class="metric-value">1</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">本步结果</div>
+          <div id="mStepResult" class="metric-value status-text muted">—</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部步进时间轴 -->
+  <footer class="dock">
+    <div class="dock-inner">
+      <div class="dock-controls-row">
+        <div class="playback-btns">
+          <button type="button" id="btnReset" class="btn-ctrl" title="回到初始状态（R）">↺ 重置</button>
+          <button type="button" id="btnPrev" class="btn-ctrl" title="上一步（←）">◀ 上一步</button>
+          <button type="button" id="btnNext" class="btn-ctrl primary" title="下一步（→ 或 空格）">下一步 ▶</button>
+          <button type="button" id="btnEnd" class="btn-ctrl" title="直接运行到最后一步（End）">运行到底</button>
+        </div>
+
+        <div id="timelineTrack" class="timeline-track">
+          <div id="timelineInner" class="timeline-inner">
+            <div class="timeline-line"></div>
+            <div id="timelineFill" class="timeline-fill"></div>
+            <div id="timelineNodes" class="timeline-nodes"></div>
+          </div>
+        </div>
+
+        <div id="stepCounter" class="step-counter">0 / 0</div>
+      </div>
+
+      <div class="code-spotlight">
+        <span id="cmdPrev" class="cmd-ghost prev"></span>
+        <span class="cmd-arrow" aria-hidden="true">›</span>
+        <span id="cmdCurrent" class="cmd-current init">初始状态</span>
+        <span class="cmd-arrow" aria-hidden="true">›</span>
+        <span id="cmdNext" class="cmd-ghost next"></span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- 编辑序列弹窗 -->
+<div id="editModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editTitle" aria-hidden="true">
+  <div class="modal">
+    <h3 id="editTitle">编辑操作序列</h3>
+    <p>每行一条指令：<code>alloc 编号 大小</code> 或 <code>free 编号</code>，支持 <code>#</code> 注释。</p>
+    <textarea id="seqTextarea" spellcheck="false" aria-label="操作序列"></textarea>
+    <div id="modalErrors" class="modal-errors" hidden></div>
+    <div class="modal-actions">
+      <button type="button" id="btnRestoreCase" class="btn-link">恢复当前案例序列</button>
+      <span class="spacer"></span>
+      <button type="button" id="btnCancelEdit" class="btn-ghost">取消</button>
+      <button type="button" id="btnApplyEdit" class="btn-ctrl primary">应用序列</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="core.js"></script>
 <script src="strategy.js"></script>
